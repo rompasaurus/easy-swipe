@@ -32,7 +32,7 @@ After=graphical-session.target
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/python3 $HOME/.local/bin/mouse-workspace-swipe.py
+ExecStart=/usr/bin/sg input -c "/usr/bin/python3 $HOME/.local/bin/mouse-workspace-swipe.py"
 Restart=on-failure
 RestartSec=3
 

@@ -1,14 +1,15 @@
 # Easy Swipe
 
-Switch GNOME workspaces by holding your mouse back button and swiping left or right — like the 3-finger swipe on Mac.
+Mac-like mouse gestures for GNOME on Wayland. Hold your mouse back button and swipe to switch workspaces or open the Activities overview.
 
 ## How It Works
 
-- **Hold back button + swipe mouse right** → next workspace
-- **Hold back button + swipe mouse left** → previous workspace
+- **Hold back button + swipe right** → next workspace
+- **Hold back button + swipe left** → previous workspace
+- **Hold back button + swipe up** → toggle Activities overview (expose all windows)
 - **Click back button** (no swipe) → normal back button behavior
 
-The script grabs your mouse input, detects the swipe gesture, and triggers workspace switching via GNOME's D-Bus interface. All other mouse events are forwarded transparently through a virtual input device.
+The script grabs all matching mouse devices, detects swipe gestures, and simulates keyboard shortcuts (Ctrl+Alt+Arrow for workspaces, Super for overview) via a virtual input device. All other mouse events are forwarded transparently.
 
 ## Requirements
 
@@ -23,7 +24,7 @@ chmod +x install.sh
 ./install.sh
 ```
 
-Then **log out and back in** for the `input` group permission to take effect.
+Then **reboot** for the `input` group permission to take effect (a simple log out/in may not be sufficient as the systemd user instance can persist).
 
 ## Uninstall
 

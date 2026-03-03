@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Hold mouse back button + move left/right to switch GNOME workspaces.
+Hold mouse back button + move left/right to switch GNOME workspaces,
+or move up to toggle Activities overview.
 Similar to 3-finger swipe on Mac.
 """
 
@@ -46,6 +47,14 @@ def switch_workspace(direction, ui):
     ui.write(ecodes.EV_SYN, ecodes.SYN_REPORT, 0)
 
 
+def toggle_overview(ui):
+    """Toggle GNOME Activities overview by simulating Super key tap."""
+    ui.write(ecodes.EV_KEY, ecodes.KEY_LEFTMETA, 1)
+    ui.write(ecodes.EV_SYN, ecodes.SYN_REPORT, 0)
+    ui.write(ecodes.EV_KEY, ecodes.KEY_LEFTMETA, 0)
+    ui.write(ecodes.EV_SYN, ecodes.SYN_REPORT, 0)
+
+
 def main():
     mice = find_mice()
     if not mice:
@@ -67,7 +76,8 @@ def main():
         mcaps = m.capabilities()
         all_key_caps.update(mcaps.get(ecodes.EV_KEY, []))
     all_key_caps.update([ecodes.KEY_LEFTCTRL, ecodes.KEY_LEFTALT,
-                         ecodes.KEY_LEFT, ecodes.KEY_RIGHT])
+                         ecodes.KEY_LEFT, ecodes.KEY_RIGHT,
+                         ecodes.KEY_LEFTMETA])
     base_caps[ecodes.EV_KEY] = list(all_key_caps)
 
     ui = UInput(base_caps, name="mouse (workspace-swipe proxy)")
@@ -81,6 +91,7 @@ def main():
 
     back_held = False
     x_accum = 0
+    y_accum = 0
     triggered = False
     last_switch = 0
 
@@ -94,6 +105,7 @@ def main():
                         if event.value == 1:  # pressed
                             back_held = True
                             x_accum = 0
+                            y_accum = 0
                             triggered = False
                         elif event.value == 0:  # released
                             back_held = False
@@ -103,26 +115,39 @@ def main():
                                 ui.write(ecodes.EV_KEY, MOUSE_BACK_BUTTON, 0)
                                 ui.write(ecodes.EV_SYN, ecodes.SYN_REPORT, 0)
                             x_accum = 0
+                            y_accum = 0
                             triggered = False
                         continue
 
-                    if event.type == ecodes.EV_REL and event.code == ecodes.REL_X and back_held:
-                        x_accum += event.value
-                        now = time.time()
+                    if back_held and event.type == ecodes.EV_REL:
+                        if event.code == ecodes.REL_X:
+                            x_accum += event.value
+                        elif event.code == ecodes.REL_Y:
+                            y_accum += event.value
 
+                        now = time.time()
                         if not triggered and (now - last_switch) > COOLDOWN:
                             if x_accum > SWIPE_THRESHOLD:
                                 switch_workspace("right", ui)
                                 triggered = True
                                 last_switch = now
                                 x_accum = 0
+                                y_accum = 0
                             elif x_accum < -SWIPE_THRESHOLD:
                                 switch_workspace("left", ui)
                                 triggered = True
                                 last_switch = now
                                 x_accum = 0
+                                y_accum = 0
+                            elif y_accum < -SWIPE_THRESHOLD:  # up (negative Y)
+                                toggle_overview(ui)
+                                triggered = True
+                                last_switch = now
+                                x_accum = 0
+                                y_accum = 0
 
-                        if abs(x_accum) > 30:
+                        # Don't forward mouse movement while swiping
+                        if abs(x_accum) > 30 or abs(y_accum) > 30:
                             continue
 
                     # Forward all other events
