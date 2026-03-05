@@ -1,15 +1,16 @@
 # Easy Swipe
 
-Mac-like mouse gestures for GNOME on Wayland. Hold your mouse back button and swipe to switch workspaces or open the Activities overview.
+Mac-like mouse gestures for GNOME on Wayland. Hold your mouse back button and swipe to switch workspaces, open the Activities overview, or show the app grid.
 
 ## How It Works
 
 - **Hold back button + swipe right** → next workspace
 - **Hold back button + swipe left** → previous workspace
 - **Hold back button + swipe up** → toggle Activities overview (expose all windows)
+- **Hold back button + swipe down** → show app grid (all applications)
 - **Click back button** (no swipe) → normal back button behavior
 
-The script grabs all matching mouse devices, detects swipe gestures, and simulates keyboard shortcuts (Ctrl+Alt+Arrow for workspaces, Super for overview) via a virtual input device. All other mouse events are forwarded transparently.
+The script grabs all matching mouse devices, detects swipe gestures, and simulates keyboard shortcuts (Ctrl+Alt+Arrow for workspaces, Super for overview, Super+A for app grid) via a virtual input device. All other mouse events are forwarded transparently.
 
 ## Requirements
 

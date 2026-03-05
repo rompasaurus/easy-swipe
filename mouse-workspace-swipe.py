@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Hold mouse back button + move left/right to switch GNOME workspaces,
-or move up to toggle Activities overview.
+move up to toggle Activities overview, or move down to show the app grid.
 Similar to 3-finger swipe on Mac.
 """
 
@@ -55,6 +55,18 @@ def toggle_overview(ui):
     ui.write(ecodes.EV_SYN, ecodes.SYN_REPORT, 0)
 
 
+def show_apps(ui):
+    """Show GNOME app grid by simulating Super+A."""
+    ui.write(ecodes.EV_KEY, ecodes.KEY_LEFTMETA, 1)
+    ui.write(ecodes.EV_SYN, ecodes.SYN_REPORT, 0)
+    ui.write(ecodes.EV_KEY, ecodes.KEY_A, 1)
+    ui.write(ecodes.EV_SYN, ecodes.SYN_REPORT, 0)
+    ui.write(ecodes.EV_KEY, ecodes.KEY_A, 0)
+    ui.write(ecodes.EV_SYN, ecodes.SYN_REPORT, 0)
+    ui.write(ecodes.EV_KEY, ecodes.KEY_LEFTMETA, 0)
+    ui.write(ecodes.EV_SYN, ecodes.SYN_REPORT, 0)
+
+
 def main():
     mice = find_mice()
     if not mice:
@@ -77,7 +89,7 @@ def main():
         all_key_caps.update(mcaps.get(ecodes.EV_KEY, []))
     all_key_caps.update([ecodes.KEY_LEFTCTRL, ecodes.KEY_LEFTALT,
                          ecodes.KEY_LEFT, ecodes.KEY_RIGHT,
-                         ecodes.KEY_LEFTMETA])
+                         ecodes.KEY_LEFTMETA, ecodes.KEY_A])
     base_caps[ecodes.EV_KEY] = list(all_key_caps)
 
     ui = UInput(base_caps, name="mouse (workspace-swipe proxy)")
@@ -141,6 +153,12 @@ def main():
                                 y_accum = 0
                             elif y_accum < -SWIPE_THRESHOLD:  # up (negative Y)
                                 toggle_overview(ui)
+                                triggered = True
+                                last_switch = now
+                                x_accum = 0
+                                y_accum = 0
+                            elif y_accum > SWIPE_THRESHOLD:  # down (positive Y)
+                                show_apps(ui)
                                 triggered = True
                                 last_switch = now
                                 x_accum = 0
