@@ -12,6 +12,8 @@ Mac-like mouse gestures for GNOME on Wayland. Hold your mouse back button and sw
 
 The script grabs all matching mouse devices, detects swipe gestures, and simulates keyboard shortcuts (Ctrl+Alt+Arrow for workspaces, Super for overview, Super+A for app grid) via a virtual input device. All other mouse events are forwarded transparently.
 
+The daemon handles device hotplug — if a mouse is disconnected (e.g. via KVM switch), it automatically detects the removal and re-grabs the device when it reappears. No restart required.
+
 ## Requirements
 
 - Ubuntu (or any distro with GNOME on Wayland)
@@ -59,6 +61,7 @@ Edit `mouse-workspace-swipe.py` (installed at `~/.local/bin/mouse-workspace-swip
 | `SWIPE_THRESHOLD` | `300` | Pixels of mouse movement needed to trigger a switch. Lower = more sensitive. |
 | `COOLDOWN` | `0.4` | Seconds between workspace switches to prevent rapid firing. |
 | `MOUSE_BACK_BUTTON` | `BTN_SIDE` | The mouse button to hold. Change to `BTN_EXTRA` for the forward button. |
+| `RESCAN_INTERVAL` | `2.0` | Seconds between scans for new/reconnected mice. |
 
 After editing, restart the service:
 
